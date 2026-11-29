@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SSS Studio</title>
+<meta name="theme-color" content="#0E8A76">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SSS Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" id="touch" href="data:,">
+<style>
+:root{
+  --bg:#F5F7FA;--panel:#FFFFFF;--fg:#13181F;--muted:#586272;--line:#E0E5EC;
+  --accent:#0E8A76;--accent-fg:#FFFFFF;--soft:#E6F4F1;--bubble:#EBEFF4;--bad:#C0392B;--good:#0A7A4B;--warn:#A8530B;
+  --tabh:58px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1117;--panel:#161B22;--fg:#E8ECF2;--muted:#98A3B3;--line:#262D38;
+    --accent:#3CCBB2;--accent-fg:#06201B;--soft:#112E29;--bubble:#1D2330;--bad:#FF8A7A;--good:#4CD38A;--warn:#F0A060;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);min-height:100dvh;
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:90px;line-height:1.45}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+h2{font-size:20px}h3{font-size:16px}
+[hidden]{display:none!important}
+
+.wrap{max-width:860px;margin:0 auto;padding-left:16px;padding-right:16px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:52px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;margin-right:auto;white-space:nowrap}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:800}
+.top select{width:auto;max-width:42vw;padding:7px 10px;font-size:14px}
+.link{background:none;border:0;color:var(--muted);padding:6px 4px;font-size:14px;white-space:nowrap}
+.view{padding-top:14px;padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 24px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs .row{max-width:860px;margin:0 auto;display:flex;height:var(--tabh)}
+.tab{flex:1;background:none;border:0;display:grid;place-items:center;align-content:center;gap:2px;color:var(--muted);font-size:12px}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current=true]{color:var(--accent);font-weight:600}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;margin-bottom:14px}
+.card p{margin:0}
+.note{color:var(--muted);font-size:13px}
+.note.bad{color:var(--bad)}.note.good{color:var(--good)}.note.warn{color:var(--warn)}
+.fld{display:grid;gap:5px}
+.fld>span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.ghost{background:none;border:1px solid var(--line);border-radius:9px;padding:6px 12px;color:var(--fg);min-height:36px;font-size:14px}
+.ghost.bad{color:var(--bad);border-color:var(--bad)}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bubble);color:var(--muted);white-space:nowrap}
+.badge.ok{color:var(--good)}.badge.no{color:var(--warn)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;min-height:40px}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.chip.plain{padding:6px 12px;font-size:14px}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:hsl(var(--h) 60% 85%);color:hsl(var(--h) 55% 25%);flex:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .av{background:hsl(var(--h) 45% 26%);color:hsl(var(--h) 80% 85%)}}
+.empty{color:var(--muted);text-align:center;padding:28px 8px}
+.empty h3{color:var(--fg);margin-bottom:6px}
+
+.hhead{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.hhead .t{min-width:0}
+.hhead .t p{margin:0;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msgs{display:flex;flex-direction:column;gap:14px;min-height:80px;padding-bottom:12px}
+.m.u{align-self:flex-end;max-width:88%;background:var(--accent);color:var(--accent-fg);border-radius:16px 16px 4px 16px;padding:9px 13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.a{align-self:flex-start;max-width:100%;min-width:0}
+.m.a .b{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;overflow-wrap:anywhere}
+.m .acts{margin-top:4px}
+.m .acts button{background:none;border:0;color:var(--muted);font-size:12px;padding:4px 6px}
+.md>*+*{margin-top:.6em}
+.md p,.md ul,.md ol,.md h4{margin:0}
+.md ul,.md ol{padding-left:1.3em}
+.md h4{font-size:15px}
+.md code{background:var(--bubble);padding:1px 5px;border-radius:5px;font-size:13px}
+.md pre{background:var(--bubble);border-radius:8px;padding:10px;overflow-x:auto;font-size:13px}
+.dots{color:var(--muted)}
+.composer{position:sticky;bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px));background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:46px;max-height:150px;border-radius:14px;resize:none}
+.composer .btn{border-radius:14px;min-width:64px}
+.prop{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px;background:var(--bg)}
+.prop label{display:flex;gap:10px;align-items:flex-start}
+.prop input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;background:var(--panel)}
+.item .top2{display:flex;gap:10px;align-items:center}
+.item .grow{flex:1;min-width:0}
+.item .grow b{display:block;overflow:hidden;text-overflow:ellipsis}
+.item .grow span{color:var(--muted);font-size:13px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-size:14px}
+.checks input{width:18px;height:18px}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + env(safe-area-inset-bottom,0px) + 70px);background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:20;max-width:92%}
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.login .card{width:100%;max-width:400px}
+.login h1{display:flex;align-items:center;gap:10px;font-size:24px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+var LS={
+  get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del:function(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+var tt;function toast(m){var t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3500)}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function av(name){return '<span class="av" style="--h:'+hue(name||"?")+'">'+esc((name||"?").charAt(0).toUpperCase())+'</span>'}
+function md(src){
+  var lines=esc(src).split("\n"),out="",list=null,code=false,m;
+  function inl(t){return t.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>")}
+  function close(){if(list){out+="</"+list+">";list=null}}
+  for(var i=0;i<lines.length;i++){
+    var ln=lines[i];
+    if(/^```/.test(ln)){close();out+=code?"</pre>":"<pre>";code=!code;continue}
+    if(code){out+=ln+"\n";continue}
+    if((m=ln.match(/^\s*[-*•]\s+(.*)/))){if(list!=="ul"){close();out+="<ul>";list="ul"}out+="<li>"+inl(m[1])+"</li>"}
+    else if((m=ln.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=="ol"){close();out+="<ol>";list="ol"}out+="<li>"+inl(m[1])+"</li>"}
+    else if((m=ln.match(/^#{1,4}\s+(.*)/))){close();out+="<h4>"+inl(m[1])+"</h4>"}
+    else if(!ln.trim()){close()}
+    else{close();out+="<p>"+inl(ln)+"</p>"}
+  }
+  close();if(code)out+="</pre>";return out;
+}
+
+/* ---------- state ---------- */
+var S={api:"",token:"",me:null,boot:null,ws:null,helper:null,view:"board",rel:[],relId:null,stage:"All",cplan:null,report:"",running:false,busy:false,err:"",mem:{},edit:null,plan:null,armed:null,tpl:null};
+var ROLE={owner:"Owner",manager:"Manager",staff:"Staff"};
+
+function cleanApi(u){
+  u=String(u||"").trim().replace(/\/+$/,"");
+  if(!u)return "";
+  if(!/^https?:\/\//i.test(u))u="https://"+u;
+  if(/^http:\/\//i.test(u)&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(u))u=u.replace(/^http:/i,"https:");
+  return u;
+}
+async function api(method,path,body){
+  var r;
+  try{
+    r=await fetch(S.api+path,{method:method,headers:Object.assign({"content-type":"application/json"},S.token?{authorization:"Bearer "+S.token}:{}),body:body?JSON.stringify(body):undefined});
+  }catch(e){throw new Error("Can't reach the relay. Check your connection and the relay address.")}
+  var j=null;try{j=await r.json()}catch(e){}
+  if(r.status===401&&S.token&&path!=="/api/login"){signOut(true);throw new Error("Please sign in again.")}
+  if(!r.ok)throw new Error((j&&j.error)||("Something went wrong ("+r.status+")."));
+  return j;
+}
+async function guard(btn,fn){
+  if(btn.dataset.busy)return;
+  btn.dataset.busy="1";var t=btn.textContent;btn.disabled=true;btn.textContent="Working…";
+  try{await fn()}catch(e){toast(e.message||"Something went wrong.")}
+  finally{delete btn.dataset.busy;if(document.body.contains(btn)){btn.disabled=false;btn.textContent=t}}
+}
+
+/* ---------- derived ---------- */
+function isOwner(){return S.me&&S.me.role==="owner"}
+function canManage(){return S.me&&(S.me.role==="owner"||S.me.role==="manager")}
+function wsObj(){return (S.boot.workspaces||[]).filter(function(w){return w.id===S.ws})[0]}
+function helpersHere(){return (S.boot.helpers||[]).filter(function(h){return h.ws===S.ws})}
+function helperObj(){return helpersHere().filter(function(h){return h.id===S.helper})[0]}
+function modelOptions(){
+  var o=[],b=S.boot;
+  Object.keys(b.providers).forEach(function(p){
+    if(!b.providers[p].configured)return;
+    (b.models[p]||[]).forEach(function(m){o.push({v:p+":"+m,l:b.providers[p].name+" · "+m})});
+  });
+  return o;
+}
+function modelLabel(spec){
+  var i=String(spec||"").indexOf(":");if(i<1)return "No model";
+  var p=spec.slice(0,i),m=spec.slice(i+1),pr=S.boot.providers[p];
+  return (pr?pr.name:p)+" · "+m;
+}
+function modelSelect(id,sel){
+  var opts=modelOptions(),has=opts.some(function(o){return o.v===sel});
+  var h='<select id="'+id+'">';
+  if(sel&&!has)h+='<option value="'+esc(sel)+'" selected>'+esc(modelLabel(sel))+' (not available)</option>';
+  opts.forEach(function(o){h+='<option value="'+esc(o.v)+'"'+(o.v===sel?" selected":"")+'>'+esc(o.l)+'</option>'});
+  return h+'</select>';
+}
+
+/* ---------- boot ---------- */
+async function loadBoot(){
+  S.boot=await api("GET","/api/bootstrap");
+  S.me=S.boot.user;
+  var saved=LS.get("sr:ws:"+S.me.username);
+  var ids=S.boot.workspaces.map(function(w){return w.id});
+  S.ws=ids.indexOf(S.ws)>=0?S.ws:(ids.indexOf(saved)>=0?saved:(ids[0]||null));
+  fixHelper();
+}
+function fixHelper(){
+  var hs=helpersHere();
+  var saved=LS.get("sr:h:"+(S.me?S.me.username:"")+":"+S.ws);
+  if(!hs.some(function(h){return h.id===S.helper}))S.helper=hs.some(function(h){return h.id===saved})?saved:(hs[0]?hs[0].id:null);
+}
+function signOut(quiet){
+  S.token="";S.me=null;S.boot=null;LS.del("sr:token");S.mem={};
+  renderLogin(quiet===true?"Please sign in again.":"");
+}
+
+/* ---------- login ---------- */
+function renderLogin(msg){
+  $("#root").innerHTML='<div class="login"><div class="card"><h1><span class="logo">S</span>SSS Studio</h1>'+
+  '<p class="note">Sign in with the login your team owner gave you.</p>'+
+  '<label class="fld"'+(S.api?' hidden':'')+' id="apiBox"><span>Relay address</span><input id="l-api" type="text" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://staffroom-relay.yourname.workers.dev" value="'+esc(S.api)+'"></label>'+
+  '<label class="fld"><span>Username</span><input id="l-user" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" value="'+esc(LS.get("sr:user")||"")+'"></label>'+
+  '<label class="fld"><span>Password</span><input id="l-pass" type="password" autocomplete="current-password"></label>'+
+  (msg?'<p class="note bad" id="l-msg">'+esc(msg)+'</p>':'<p class="note bad" id="l-msg" hidden></p>')+
+  '<button class="btn" id="l-go" type="button">Sign in</button>'+
+  (S.api?'<button class="link" type="button" data-act="chg-api">Change relay address</button>':'')+
+  '</div></div>';
+}
+async function doLogin(btn){
+  var api0=cleanApi(S.api||val("l-api")),u=val("l-user").toLowerCase(),p=document.getElementById("l-pass").value;
+  var msg=$("#l-msg");msg.hidden=true;
+  if(!api0){msg.textContent="Enter the relay address.";msg.hidden=false;return}
+  if(!u||!p){msg.textContent="Enter your username and password.";msg.hidden=false;return}
+  btn.disabled=true;btn.textContent="Signing in…";
+  try{
+    S.api=api0;S.token="";
+    var r=await api("POST","/api/login",{username:u,password:p});
+    S.token=r.token;LS.set("sr:api",S.api);LS.set("sr:token",S.token);LS.set("sr:user",u);
+    await loadBoot();S.view="board";render();
+  }catch(e){
+    S.token="";msg.textContent=e.message;msg.hidden=false;
+    if($("#l-go")){btn.disabled=false;btn.textContent="Sign in"}
+  }
+}
+
+/* ---------- shell ---------- */
+var ICON={
+  chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  board:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="6" rx="1.5"/></svg>',
+  helpers:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.4-3.4 2.9-5.2 6-5.2s5.6 1.8 6 5.2"/><path d="M16.5 5.2a3 3 0 0 1 0 5.6M18 14.9c1.7.6 2.8 2.2 3 4.1"/></svg>',
+  brain:'<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M9 11h7M9 15h7M9 8h3"/></svg>',
+  admin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+function render(){
+  if(!S.token||!S.boot){renderLogin();return}
+  var tabs=[["board","Board"],["chat","Chat"]];
+  if(canManage())tabs.push(["helpers","Helpers"]);
+  tabs.push(["brain","Knowledge"]);
+  if(isOwner())tabs.push(["admin","Admin"]);
+  if(!tabs.some(function(t){return t[0]===S.view}))S.view="board";
+  var wsOpts=(S.boot.workspaces||[]).map(function(w){return '<option value="'+esc(w.id)+'"'+(w.id===S.ws?" selected":"")+'>'+esc(w.name)+'</option>'}).join("");
+  $("#root").innerHTML=
+  '<header class="top"><div class="wrap"><div class="brand"><span class="logo">S</span>SSS Studio</div>'+
+  (S.boot.workspaces.length?'<select id="wsSel" aria-label="Team">'+wsOpts+'</select>':'')+
+  '<button class="link" type="button" data-act="out" title="'+esc(S.me.username)+'">Sign out</button></div></header>'+
+  '<main class="wrap view" id="view"></main>'+
+  '<nav class="tabs" aria-label="Sections"><div class="row">'+tabs.map(function(t){return '<button class="tab" type="button" data-tab="'+t[0]+'" aria-current="'+(S.view===t[0])+'">'+ICON[t[0]==="brain"?"brain":t[0]]+t[1]+'</button>'}).join("")+'</div></nav>';
+  renderView();
+}
+function renderView(){
+  var tabs=$$(".tab");tabs.forEach(function(t){t.setAttribute("aria-current",t.dataset.tab===S.view)});
+  if(!S.boot.workspaces.length&&S.view!=="admin"){
+    $("#view").innerHTML='<div class="empty"><h3>No team yet</h3><p>Ask the owner to add you to a team.</p></div>';return;
+  }
+  if(S.view==="board")viewBoard();
+  else if(S.view==="chat")viewChat();
+  else if(S.view==="helpers")viewHelpers();
+  else if(S.view==="brain")viewBrain();
+  else if(S.view==="admin")viewAdmin();
+}
+
+/* ---------- chat ---------- */
+function ckey(hid){return "sr:c:"+S.me.username+":"+hid}
+function getChat(hid){
+  var k=ckey(hid);
+  if(!S.mem[k]){try{S.mem[k]=JSON.parse(LS.get(k)||"[]")}catch(e){S.mem[k]=[]}}
+  return S.mem[k];
+}
+function putChat(hid,arr){var k=ckey(hid);S.mem[k]=arr.slice(-60);LS.set(k,JSON.stringify(S.mem[k]))}
+function viewChat(){
+  var hs=helpersHere();
+  if(!hs.length){
+    $("#view").innerHTML='<div class="empty"><h3>No helpers in this team yet</h3><p>'+(canManage()?'Add some on the Helpers tab. You can let the AI propose a team for you.':'Ask your manager to add helpers.')+'</p></div>';return;
+  }
+  if(!helperObj())fixHelper();
+  var h=helperObj();
+  $("#view").innerHTML=
+  '<div class="chips" role="group" aria-label="Helpers">'+hs.map(function(x){return '<button type="button" class="chip" data-helper="'+esc(x.id)+'" aria-pressed="'+(x.id===S.helper)+'">'+av(x.name)+esc(x.name)+'</button>'}).join("")+'</div>'+
+  '<div class="hhead">'+av(h.name)+'<div class="t"><h2>'+esc(h.name)+'</h2><p>'+esc(h.role||"Helper")+' · '+esc(modelLabel(h.model))+'</p></div></div>'+
+  '<div class="msgs" id="msgs" aria-live="polite"></div>'+
+  '<form class="composer" id="composer"><textarea id="inp" rows="1" placeholder="Give '+esc(h.name)+' a job…"></textarea><button class="btn" id="sendBtn" type="submit">Send</button></form>';
+  paintMsgs();
+}
+function paintMsgs(){
+  var el=$("#msgs");if(!el||!S.helper)return;
+  var chat=getChat(S.helper),h=helperObj();
+  var html=chat.map(function(m,i){
+    if(m.role==="user")return '<div class="m u">'+esc(m.content)+'</div>';
+    return '<div class="m a"><div class="b md">'+md(m.content)+'</div><div class="acts"><button type="button" data-copy="'+i+'">Copy</button></div></div>';
+  }).join("");
+  if(!chat.length)html='<div class="empty"><h3>'+esc(h.name)+' is ready</h3><p>'+esc(h.role||"")+'. Describe a job and '+esc(h.name)+' will get on it.</p></div>';
+  if(S.busy)html+='<div class="m a"><div class="b dots">'+esc(h.name)+' is working…</div></div>';
+  if(S.err)html+='<div class="note bad">'+esc(S.err)+' <button class="ghost" type="button" data-act="retry">Try again</button></div>';
+  if(chat.length)html+='<div><button class="link" type="button" data-act="clear">Clear this chat</button></div>';
+  el.innerHTML=html;
+  var b=$("#sendBtn");if(b)b.disabled=S.busy;
+  window.scrollTo({top:document.body.scrollHeight});
+}
+async function askHelper(hid){
+  S.busy=true;S.err="";paintMsgs();
+  try{
+    var chat=getChat(hid);
+    var r=await api("POST","/api/chat",{helperId:hid,messages:chat.slice(-20).map(function(m){return {role:m.role,content:m.content}})});
+    var c2=getChat(hid).slice();c2.push({role:"assistant",content:r.text,ts:Date.now()});putChat(hid,c2);
+  }catch(e){S.err=e.message}
+  S.busy=false;
+  if(S.view==="chat"&&S.helper===hid)paintMsgs();
+}
+function sendMsg(text){
+  if(S.busy||!S.helper)return;
+  text=text.trim();if(!text)return;
+  var hid=S.helper,chat=getChat(hid).slice();
+  chat.push({role:"user",content:text.slice(0,6000),ts:Date.now()});putChat(hid,chat);
+  askHelper(hid);
+}
+
+/* ---------- helpers tab ---------- */
+var TEMPLATES=[
+  {name:"Lyricist",role:"Writes and polishes lyrics",instructions:"You write and edit song lyrics in the SSS mood: sensual, atmospheric, tasteful, never explicit. Offer a draft first, then two notes on rhyme, imagery or phrasing. Never copy lines from existing songs, and keep every line original."},
+  {name:"Playlist Curator",role:"Builds sequences and playlists",instructions:"You build playlists and listening sequences. Order tracks for mood and flow, explain transitions in one line each, and suggest a title and a short description for each playlist. Only use tracks the team has told you about."},
+  {name:"Thumbnail Briefer",role:"Writes artwork and thumbnail briefs",instructions:"You write briefs for thumbnails and cover art: composition, palette, type treatment, mood, and what to avoid. Keep every concept within YouTube's guidelines and advertiser-friendly: suggestive through mood and style, never explicit. Say whether each concept needs a real person, and flag any likeness or consent issues."},
+  {name:"SEO Specialist",role:"Titles, descriptions and tags",instructions:"You write YouTube titles, descriptions, tags and chapters for music releases. Give three title options with a recommendation, a description that leads with the hook, credits and honest AI labels, and a short tag list. Never mislead viewers about who made the music."},
+  {name:"Shorts Producer",role:"Turns releases into Shorts",instructions:"You turn a release into three Shorts concepts: the 15 to 30 second moment to use, the hook in the first two seconds, on-screen text and a caption. Keep them in the SSS voice and never explicit."},
+  {name:"Sponsorship Scout",role:"Finds partnership angles",instructions:"You suggest brand and partner opportunities that fit the channel, with a first outreach message and a risk to check for each. You cannot browse the web, so label anything you are unsure of and never invent companies or contacts."}
+];
+function viewHelpers(){
+  var hs=helpersHere(),w=wsObj(),opts=modelOptions();
+  var h='';
+  if(!opts.length)h+='<div class="card"><p class="note warn">No AI models are available yet. The owner needs to add API keys in Cloudflare and model names in Admin, then helpers can be created.</p></div>';
+  h+='<div class="card"><h3>Helpers in '+esc(w?w.name:"this team")+'</h3><div class="list" id="hlist">'+
+   (hs.length?hs.map(function(x){return '<div class="item"><div class="top2">'+av(x.name)+'<div class="grow"><b>'+esc(x.name)+'</b><span>'+esc(x.role||"")+' · '+esc(modelLabel(x.model))+'</span></div></div><div class="inline"><button class="ghost" type="button" data-edit="'+esc(x.id)+'">Edit</button><button class="ghost bad" type="button" data-del="'+esc(x.id)+'">'+(S.armed===x.id?"Tap again to delete":"Delete")+'</button></div></div>'}).join(""):'<p class="note">No helpers yet. Add one below, or let the AI propose a team.</p>')+
+  '</div><div><button class="btn" type="button" data-act="new"'+(opts.length?'':' disabled')+'>Add a helper</button></div></div>';
+  if(S.edit)h+=helperForm();
+  h+='<div class="card"><h3>Model for everyone</h3><p class="note">Set one model for every helper in this team. You can still change any helper on its own.</p><div class="inline">'+modelSelect("ap-model",opts[0]&&opts[0].v)+'<button class="ghost" type="button" data-act="applymodel"'+(opts.length?'':' disabled')+'>Apply to all helpers</button></div></div>';
+  h+='<div class="card"><h3>Build my team with AI</h3><p class="note">Describe the work this team does. The AI proposes the helpers it needs. You review them before anything is created.</p>'+
+   '<label class="fld"><span>What does this team need to get done?</span><textarea id="pl-goal" placeholder="We run customer support and outbound sales for a small online store. We also handle weekly reporting.">'+esc(S.planGoal||"")+'</textarea></label>'+
+   '<label class="fld"><span>Which model should design the team?</span>'+modelSelect("pl-model",S.planModel||(opts[0]&&opts[0].v))+'</label>'+
+   '<div><button class="btn" type="button" data-act="plan"'+(opts.length?'':' disabled')+'>Propose helpers</button></div>';
+  if(S.plan){
+    h+='<div class="list">'+S.plan.map(function(p,i){return '<div class="prop"><label><input type="checkbox" class="pk" data-i="'+i+'" checked><span><b>'+esc(p.name)+'</b> · '+esc(p.role)+'<br><span class="note">'+esc(p.why||"")+'</span></span></label><details><summary class="note">See instructions</summary><p class="note" style="margin-top:6px">'+esc(p.instructions)+'</p></details></div>'}).join("")+'</div>'+
+    '<label class="fld"><span>Model for the new helpers</span>'+modelSelect("pl-new",S.planModel||(opts[0]&&opts[0].v))+'</label>'+
+    '<div><button class="btn" type="button" data-act="addplan">Add selected helpers</button></div>';
+  }
+  h+='</div>';
+  h+='<div class="card"><h3>Start from a template</h3><div class="inline">'+TEMPLATES.map(function(t,i){return '<button type="button" class="chip plain" data-tpl="'+i+'">'+esc(t.name)+'</button>'}).join("")+'</div><p class="note">Tap one to fill in the form above, then adjust it.</p></div>';
+  $("#view").innerHTML=h;
+}
+function helperForm(){
+  var e=S.edit,cur=e.id?(S.boot.helpers.filter(function(x){return x.id===e.id})[0]||{}):{};
+  var d=Object.assign({name:"",role:"",instructions:"",model:(modelOptions()[0]||{}).v||""},cur,S.tpl||{});
+  return '<div class="card" id="hform"><h3>'+(e.id?'Edit helper':'New helper')+'</h3>'+
+  '<div class="row2"><label class="fld"><span>Name</span><input id="f-name" type="text" maxlength="60" value="'+esc(d.name)+'"></label><label class="fld"><span>Job title</span><input id="f-role" type="text" maxlength="120" value="'+esc(d.role)+'"></label></div>'+
+  '<label class="fld"><span>Instructions</span><textarea id="f-ins" style="min-height:140px" maxlength="4000" placeholder="How should this helper work? What does good output look like?">'+esc(d.instructions)+'</textarea></label>'+
+  '<label class="fld"><span>Model</span>'+modelSelect("f-model",d.model)+'</label>'+
+  '<div class="inline"><button class="btn" type="button" data-act="savehelper">Save helper</button><button class="ghost" type="button" data-act="cancel">Cancel</button></div></div>';
+}
+async function reload(){var v=S.view;await loadBoot();render();S.view=v;renderView()}
+
+/* ---------- knowledge ---------- */
+function viewBrain(){
+  var w=wsObj();if(!w)return;
+  var can=canManage();
+  $("#view").innerHTML='<div class="card"><h2>Team knowledge</h2><p class="note">Facts every helper on '+esc(w.name)+' knows: what the team does, who you serve, voice, prices, policies, words to avoid.'+(can?'':' Only managers and the owner can edit this.')+'</p>'+
+  '<textarea id="brain" style="min-height:260px" maxlength="8000"'+(can?'':' readonly')+' placeholder="Example: We are a 6-person team selling handmade candles. Voice: warm and plain. Shipping takes 3 to 5 business days. Never promise refunds without owner approval.">'+esc(w.brain||"")+'</textarea>'+
+  (can?'<div><button class="btn" type="button" data-act="savebrain">Save knowledge</button></div>':'')+'</div>';
+}
+
+/* ---------- admin ---------- */
+function viewAdmin(){
+  var b=S.boot,h='';
+  h+='<div class="card"><h2>AI models</h2><p class="note">API keys are stored privately in Cloudflare, never in this app. Add or change a key there, then list the model names you want to offer here, one per line. Check each provider’s website for current model names.</p>';
+  var ex={anthropic:"claude-sonnet-5-5",openai:"gpt-4o",gemini:"gemini-2.5-flash",openrouter:"anthropic/claude-sonnet-4.5"};
+  Object.keys(b.providers).forEach(function(p){
+    var pr=b.providers[p],list=b.models[p]||[];
+    h+='<div class="item"><div class="top2"><div class="grow"><b>'+esc(pr.name)+'</b></div><span class="badge '+(pr.configured?'ok':'no')+'">'+(pr.configured?'Key found':'No key yet')+'</span></div>'+
+    '<textarea id="mods-'+p+'" style="min-height:70px" placeholder="'+esc(ex[p])+'">'+esc(list.join("\n"))+'</textarea>'+
+    (pr.configured&&list.length?'<div class="inline"><select id="tm-'+p+'" style="width:auto;flex:1">'+list.map(function(m){return '<option>'+esc(m)+'</option>'}).join("")+'</select><button class="ghost" type="button" data-test="'+p+'">Test</button></div><p class="note" id="tr-'+p+'"></p>':'')+'</div>';
+  });
+  h+='<div><button class="btn" type="button" data-act="savemodels">Save model lists</button></div></div>';
+
+  h+='<div class="card"><h2>Teams</h2><div class="list">'+b.workspaces.map(function(w){return '<div class="item"><div class="inline"><input id="wn-'+esc(w.id)+'" type="text" maxlength="60" value="'+esc(w.name)+'" style="flex:1;min-width:140px"><button class="ghost" type="button" data-wsave="'+esc(w.id)+'">Rename</button><button class="ghost bad" type="button" data-wdel="'+esc(w.id)+'">'+(S.armed===w.id?"Tap again":"Delete")+'</button></div></div>'}).join("")+'</div>'+
+  '<div class="inline"><input id="wn-new" type="text" maxlength="60" placeholder="New team name, for example Sales" style="flex:1;min-width:160px"><button class="btn sm" type="button" data-act="addws">Add team</button></div></div>';
+
+  h+='<div class="card"><h2>People</h2><div class="list">'+(b.users||[]).map(function(u){
+    return '<details class="item" id="u-'+esc(u.username)+'"><summary class="top2">'+av(u.username)+'<div class="grow"><b>'+esc(u.username)+'</b><span>'+ROLE[u.role]+(u.disabled?' · turned off':'')+'</span></div></summary>'+
+    '<label class="fld"><span>Role</span><select class="u-role"><option value="manager"'+(u.role==="manager"?" selected":"")+'>Manager (edits helpers and knowledge)</option><option value="staff"'+(u.role==="staff"?" selected":"")+'>Staff (chats only)</option></select></label>'+
+    '<div class="fld"><span>Teams</span><div class="checks">'+b.workspaces.map(function(w){return '<label><input type="checkbox" class="u-ws" value="'+esc(w.id)+'"'+((u.ws||[]).indexOf(w.id)>=0?" checked":"")+'>'+esc(w.name)+'</label>'}).join("")+'</div></div>'+
+    '<label class="fld"><span>New password (leave empty to keep)</span><input class="u-pw" type="text" autocomplete="off" autocapitalize="off"></label>'+
+    '<label class="checks"><label><input type="checkbox" class="u-off"'+(u.disabled?" checked":"")+'>Turned off (cannot sign in)</label></label>'+
+    '<div class="inline"><button class="btn sm" type="button" data-usave="'+esc(u.username)+'">Save</button><button class="ghost bad" type="button" data-udel="'+esc(u.username)+'">'+(S.armed==="u:"+u.username?"Tap again to delete":"Delete")+'</button></div></details>';
+  }).join("")+((b.users||[]).length?'':'<p class="note">No one yet besides you.</p>')+'</div>'+
+  '<details class="item" open><summary><b>Add a person</b></summary><div class="row2" style="margin-top:8px"><label class="fld"><span>Username</span><input id="n-user" type="text" autocapitalize="off" autocorrect="off" placeholder="mia"></label><label class="fld"><span>Password (8+ characters)</span><input id="n-pass" type="text" autocomplete="off" autocapitalize="off"></label></div>'+
+  '<label class="fld" style="margin-top:8px"><span>Role</span><select id="n-role"><option value="staff">Staff (chats only)</option><option value="manager">Manager (edits helpers and knowledge)</option></select></label>'+
+  '<div class="fld" style="margin-top:8px"><span>Teams</span><div class="checks">'+b.workspaces.map(function(w){return '<label><input type="checkbox" class="n-ws" value="'+esc(w.id)+'">'+esc(w.name)+'</label>'}).join("")+'</div></div>'+
+  '<div style="margin-top:10px"><button class="btn" type="button" data-act="adduser">Add person</button></div></details></div>';
+
+  var link=location.origin+location.pathname+"?relay="+encodeURIComponent(S.api);
+  h+='<div class="card"><h2>Invite link</h2><p class="note">Send this link to your team. It opens the app with the relay address filled in. They still need their own username and password from you.</p><input id="invite" type="text" readonly value="'+esc(link)+'"><div><button class="ghost" type="button" data-act="copyinvite">Copy link</button></div></div>';
+  $("#view").innerHTML=h;
+}
+
+/* ---------- board ---------- */
+var STAGES=["Idea","In production","Review","Ready","Scheduled","Published"];
+var CHECKS=[["rights","Music and artwork rights confirmed"],["consent","Voice consent confirmed for any voice or virtual artist"],["ai","AI use labeled where required"],["meta","Title, credits, description and tags complete"],["qc","Audio quality check passed"]];
+var RTYPES=["Song","Video","Short","Post","Poll","Collab"];
+var QUICK={
+  "Coordinator":"Review this card and tell me what has to happen next, who does it, and what is blocking it.",
+  "Music Director":"Propose a programming slot and genre fit for this release, and two releases to pair it with.",
+  "Production Manager":"Write the production checklist for this release: conversion, mix, master, loudness and file specs, plus a pass/fail quality list.",
+  "Content Creator":"Draft the video concept, three title options, the description and an artwork brief for this release.",
+  "Publishing Manager":"Write the release plan: date and time, platforms, cross-posts and a pre-flight checklist.",
+  "Community Host":"Write a pinned comment, a poll and three reply drafts for the first day of this release.",
+  "Discovery Agent":"Suggest artist or collaboration opportunities that fit this release, with a first outreach message for each.",
+  "Analytics Agent":"Tell me what to measure for this release and what result would mean we should repeat it.",
+  "Guardian":"Review this card for rights, voice consent, AI labeling, metadata and release readiness. Give a clear GO or NO-GO and list exactly what is missing."
+};
+async function loadRel(){var r=await api("GET","/api/releases?ws="+encodeURIComponent(S.ws));S.rel=r.releases||[]}
+function daysAgo(ts){return Math.floor((Date.now()-(ts||Date.now()))/864e5)}
+function missing(r){return CHECKS.filter(function(c){return !(r.checks&&r.checks[c[0]])})}
+function relOf(id){return S.rel.filter(function(r){return r.id===id})[0]}
+function attention(){
+  var out=[];
+  S.rel.forEach(function(r){
+    var si=STAGES.indexOf(r.stage),mi=missing(r).length;
+    if(si<3&&daysAgo(r.updated)>=7)out.push([r,"No movement for "+daysAgo(r.updated)+" days"]);
+    else if(r.stage==="Review"&&mi)out.push([r,"In review with "+mi+" sign-off"+(mi>1?"s":"")+" outstanding"]);
+    else if(r.stage==="Ready"&&!r.publishAt)out.push([r,"Ready but no release date set"]);
+  });
+  return out;
+}
+async function viewBoard(){
+  if(S.relId){await paintRelease();return}
+  $("#view").innerHTML='<p class="note">Loading the board…</p>';
+  try{await loadRel()}catch(e){if(S.view==="board")$("#view").innerHTML='<div class="card"><p class="note bad">'+esc(e.message)+'</p></div>';return}
+  if(S.view==="board"&&!S.relId)paintBoard();
+}
+function paintBoard(){
+  var opts=modelOptions(),h='';
+  if(canManage()){
+    h+='<div class="card"><h2>Run the week</h2><p class="note">Tell the Executive Coordinator what you want done. It proposes tasks for the right helpers, and nothing runs until you approve.</p>'+
+    '<label class="fld"><span>What should the studio get done?</span><textarea id="co-goal" placeholder="Plan next week: release one new song, cut two Shorts from it, and run a listener poll.">'+esc(S.coGoal||"")+'</textarea></label>'+
+    '<label class="fld"><span>Model for the Coordinator</span>'+modelSelect("co-model",S.coModel||(opts[0]&&opts[0].v))+'</label>'+
+    '<div class="inline"><button class="btn" type="button" data-act="coord"'+(opts.length?'':' disabled')+'>Plan the work</button><button class="ghost" type="button" data-act="report"'+(opts.length?'':' disabled')+'>Status report</button></div>'+
+    (opts.length?'':'<p class="note warn">No models are available yet. Set them up in Admin first.</p>')+
+    '<div id="co-out">'+coHtml()+'</div></div>';
+  }
+  var att=attention();
+  if(att.length)h+='<div class="card"><h3>Needs attention</h3><div class="list">'+att.map(function(a){return '<button class="item" type="button" data-rel="'+esc(a[0].id)+'" style="text-align:left"><b>'+esc(a[0].title)+'</b><span class="note">'+esc(a[1])+'</span></button>'}).join("")+'</div></div>';
+  var counts={All:S.rel.length};STAGES.forEach(function(st){counts[st]=S.rel.filter(function(r){return r.stage===st}).length});
+  h+='<div class="chips" role="group" aria-label="Stage">'+["All"].concat(STAGES).map(function(st){return '<button type="button" class="chip plain" data-stage="'+esc(st)+'" aria-pressed="'+(S.stage===st)+'">'+esc(st)+' '+counts[st]+'</button>'}).join("")+'</div>';
+  var list=S.rel.filter(function(r){return S.stage==="All"||r.stage===S.stage});
+  h+='<div class="list">'+(list.length?list.map(function(r){
+    var mi=missing(r).length;
+    return '<button class="item" type="button" data-rel="'+esc(r.id)+'" style="text-align:left"><div class="top2"><div class="grow"><b>'+esc(r.title)+'</b><span>'+esc(r.type)+(r.artist?' · '+esc(r.artist):'')+(r.publishAt?' · '+esc(r.publishAt):'')+'</span></div><span class="badge">'+esc(r.stage)+'</span></div><span class="note">'+(5-mi)+' of 5 sign-offs · '+(r.items||[]).length+' work item'+((r.items||[]).length===1?'':'s')+'</span></button>';
+  }).join(""):'<div class="empty"><h3>'+(S.rel.length?'Nothing in this stage':'The board is empty')+'</h3><p>'+(S.rel.length?'Pick another stage above.':'Add a release below, or use Run the week to have the Coordinator start one.')+'</p></div>')+'</div>';
+  h+='<details class="card" '+(S.rel.length?'':'open')+'><summary><h3 style="display:inline">Add a release</h3></summary>'+
+  '<label class="fld" style="margin-top:10px"><span>Title</span><input id="nr-title" type="text" maxlength="120" placeholder="Midnight Velvet"></label>'+
+  '<div class="row2" style="margin-top:10px"><label class="fld"><span>Type</span><select id="nr-type">'+RTYPES.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select></label><label class="fld"><span>Artist or voice</span><input id="nr-artist" type="text" maxlength="80" placeholder="Nova (virtual artist)"></label></div>'+
+  '<div style="margin-top:10px"><button class="btn" type="button" data-act="newrel">Add to board</button></div></details>';
+  $("#view").innerHTML=h;
+}
+function coHtml(){
+  var h='';
+  if(S.cplan){
+    h+='<div class="list" style="margin-top:6px"><p>'+esc(S.cplan.summary||"")+'</p>'+S.cplan.tasks.map(function(t,i){
+      return '<div class="prop"><label><input type="checkbox" class="ck" data-i="'+i+'" checked><span><b>'+esc(t.helperName)+'</b>'+(t.release?' on <i>'+esc(t.release)+'</i>'+(t.releaseId?'':' (new card)'):'')+'<br><span class="note">'+esc(t.task)+'</span></span></label></div>';
+    }).join("")+'</div><div class="inline" style="margin-top:8px"><button class="btn" type="button" data-act="runplan"'+(S.running?' disabled':'')+'>Approve and run selected</button><button class="ghost" type="button" data-act="dropplan">Discard plan</button></div><p class="note" id="co-prog"></p>';
+  }
+  if(S.report)h+='<div class="prop" style="margin-top:8px"><b>Status report</b><div class="md">'+md(S.report)+'</div></div>';
+  return h;
+}
+function repaintCo(){var o=$("#co-out");if(o)o.innerHTML=coHtml()}
+
+async function paintRelease(){
+  var r=relOf(S.relId);
+  if(!r){try{await loadRel()}catch(e){}r=relOf(S.relId)}
+  if(!r){S.relId=null;paintBoard();return}
+  var mgr=canManage(),hs=helpersHere();
+  var h='<div><button class="link" type="button" data-act="back">← Back to board</button></div>'+
+  '<div class="card"><h2>'+esc(r.title)+'</h2>'+
+  '<label class="fld"><span>Title</span><input id="r-title" type="text" maxlength="120" value="'+esc(r.title)+'"></label>'+
+  '<div class="row2"><label class="fld"><span>Type</span><select id="r-type">'+RTYPES.map(function(t){return '<option'+(t===r.type?' selected':'')+'>'+t+'</option>'}).join("")+'</select></label><label class="fld"><span>Artist or voice</span><input id="r-artist" type="text" maxlength="80" value="'+esc(r.artist||"")+'"></label></div>'+
+  '<div class="row2"><label class="fld"><span>Stage</span><select id="r-stage">'+STAGES.map(function(t){return '<option'+(t===r.stage?' selected':'')+'>'+t+'</option>'}).join("")+'</select></label><label class="fld"><span>Planned date</span><input id="r-date" type="date" value="'+esc(r.publishAt||"")+'"></label></div>'+
+  '<label class="fld"><span>Notes</span><textarea id="r-notes" maxlength="2000">'+esc(r.notes||"")+'</textarea></label>'+
+  '<div class="fld"><span>Rights and quality sign-off</span><div class="list">'+CHECKS.map(function(c){return '<label class="checks"><label style="border-radius:12px;width:100%"><input type="checkbox" class="r-ck" value="'+c[0]+'"'+(r.checks&&r.checks[c[0]]?' checked':'')+(mgr?'':' disabled')+'>'+esc(c[1])+'</label></label>'}).join("")+'</div>'+
+  '<p class="note">'+(mgr?'Only you and other managers can sign off. A card cannot move to Ready or later until all five are checked.':'A manager signs these off. A card cannot move to Ready or later until all five are checked.')+'</p></div>'+
+  '<div class="inline"><button class="btn" type="button" data-act="saverel">Save card</button>'+(mgr?'<button class="ghost bad" type="button" data-act="delrel">'+(S.armed==="rel"?"Tap again to delete":"Delete card")+'</button>':'')+'</div></div>';
+  h+='<div class="card"><h3>Ask a helper</h3>'+
+  (hs.length?'<label class="fld"><span>Helper</span><select id="w-helper">'+hs.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.role||"")+'</option>'}).join("")+'</select></label>'+
+  '<label class="fld"><span>Task</span><textarea id="w-task" placeholder="What should this helper do for this release?"></textarea></label>'+
+  '<div class="inline"><button class="ghost" type="button" data-act="quicktask">Suggest a task for this helper</button><button class="btn" type="button" data-act="runwork">Run</button></div>':'<p class="note">No helpers on this team yet.</p>')+
+  '</div><div id="rel-log">'+logHtml(r)+'</div>';
+  $("#view").innerHTML=h;
+}
+function logHtml(r){
+  var it=(r.items||[]).slice().reverse();
+  if(!it.length)return '<p class="note" style="text-align:center">Nothing has been done on this card yet.</p>';
+  return '<div class="list">'+it.map(function(x,i){
+    return '<details class="item"'+(i===0?' open':'')+'><summary><b>'+esc(x.helper)+'</b> <span class="note">'+esc(new Date(x.ts).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))+(x.by?' · asked by '+esc(x.by):'')+'</span><br><span class="note">'+esc(x.task)+'</span></summary><div class="md" style="margin-top:8px">'+md(x.text)+'</div><div><button class="link" type="button" data-copyitem="'+esc(x.id)+'">Copy</button></div></details>';
+  }).join("")+'</div>';
+}
+
+/* ---------- actions ---------- */
+var ACT={};
+ACT.back=function(){S.relId=null;S.armed=null;viewBoard()};
+ACT.newrel=function(btn){guard(btn,async function(){
+  var title=val("nr-title");if(!title){toast("Give the release a title.");return}
+  var r=await api("POST","/api/releases",{ws:S.ws,title:title,type:val("nr-type"),artist:val("nr-artist")});
+  S.rel.unshift(r.release);S.stage="All";paintBoard();toast("Added");
+})};
+ACT.saverel=function(btn){guard(btn,async function(){
+  var body={title:val("r-title"),type:val("r-type"),artist:val("r-artist"),notes:document.getElementById("r-notes").value,publishAt:val("r-date"),stage:val("r-stage")};
+  if(canManage()){var ck={};$$(".r-ck").forEach(function(c){if(c.checked)ck[c.value]=true});body.checks=ck}
+  var r=await api("PUT","/api/releases/"+S.ws+"/"+S.relId,body);
+  var i=S.rel.findIndex(function(x){return x.id===S.relId});if(i>=0)S.rel[i]=r.release;
+  await paintRelease();toast("Saved");
+})};
+ACT.delrel=function(btn){
+  if(!arm("rel",paintRelease))return;
+  guard(btn,async function(){await api("DELETE","/api/releases/"+S.ws+"/"+S.relId);S.rel=S.rel.filter(function(x){return x.id!==S.relId});S.relId=null;paintBoard();toast("Deleted")});
+};
+ACT.quicktask=function(){
+  var sel=document.getElementById("w-helper"),h=helpersHere().filter(function(x){return x.id===sel.value})[0];
+  document.getElementById("w-task").value=(h&&QUICK[h.name])||"Review this card and tell me the next three steps.";
+};
+async function doWork(relId,helperId,task){
+  var r=await api("POST","/api/releases/"+S.ws+"/"+relId+"/work",{helperId:helperId,task:task});
+  var i=S.rel.findIndex(function(x){return x.id===relId});if(i>=0)S.rel[i]=r.release;
+  return r;
+}
+ACT.runwork=function(btn){guard(btn,async function(){
+  var task=val("w-task"),hid=val("w-helper");
+  if(task.length<3){toast("Tell the helper what to do.");return}
+  var rid=S.relId;
+  await doWork(rid,hid,task);
+  var r=relOf(rid),el=document.getElementById("rel-log");
+  if(el&&S.relId===rid)el.innerHTML=logHtml(r);
+  var t=document.getElementById("w-task");if(t)t.value="";
+})};
+ACT.coord=function(btn){guard(btn,async function(){
+  var goal=val("co-goal");S.coGoal=goal;S.coModel=val("co-model");
+  if(goal.length<8){toast("Describe what you want done.");return}
+  S.report="";S.cplan=await api("POST","/api/coordinate",{ws:S.ws,goal:goal,model:S.coModel});repaintCo();
+})};
+ACT.dropplan=function(){S.cplan=null;repaintCo()};
+ACT.report=function(btn){guard(btn,async function(){
+  S.coModel=val("co-model");S.cplan=null;
+  var r=await api("POST","/api/report",{ws:S.ws,model:S.coModel});S.report=r.text;repaintCo();
+})};
+ACT.runplan=function(btn){
+  if(S.running||!S.cplan)return;
+  var picks=$$(".ck:checked").map(function(c){return S.cplan.tasks[+c.dataset.i]});
+  if(!picks.length){toast("Tick at least one task.");return}
+  S.running=true;btn.disabled=true;
+  (async function(){
+    var made={},ok=0,bad=[],prog=function(t){var p=document.getElementById("co-prog");if(p)p.textContent=t};
+    for(var i=0;i<picks.length;i++){
+      var t=picks[i];
+      prog("Running "+(i+1)+" of "+picks.length+": "+t.helperName+"…");
+      try{
+        var rid=t.releaseId||(t.release&&made[t.release.toLowerCase()]);
+        if(!rid&&t.release){var c=await api("POST","/api/releases",{ws:S.ws,title:t.release,type:t.type});rid=c.release.id;made[t.release.toLowerCase()]=rid;S.rel.unshift(c.release)}
+        if(!rid){bad.push(t.helperName+": no release card to attach the work to");continue}
+        await doWork(rid,t.helperId,t.task);ok++;
+      }catch(e){bad.push(t.helperName+": "+e.message)}
+    }
+    S.running=false;S.cplan=null;
+    S.report="Finished "+ok+" of "+picks.length+" tasks. The results are on each release card."+(bad.length?"\n\nNeeds a look:\n"+bad.map(function(b){return "- "+b}).join("\n"):"");
+    try{await loadRel()}catch(e){}
+    if(S.view==="board"&&!S.relId)paintBoard();
+  })();
+};
+ACT.applymodel=function(btn){guard(btn,async function(){
+  var r=await api("POST","/api/models/apply",{ws:S.ws,model:val("ap-model")});
+  await reload();toast("Updated "+r.count+" helpers");
+})};
+ACT.out=function(){signOut()};
+ACT["chg-api"]=function(){S.api="";LS.del("sr:api");renderLogin()};
+ACT.retry=function(){askHelper(S.helper)};
+ACT.clear=function(){putChat(S.helper,[]);S.err="";paintMsgs()};
+ACT["new"]=function(){S.edit={id:null};S.tpl=null;viewHelpers();var f=$("#hform");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})};
+ACT.cancel=function(){S.edit=null;S.tpl=null;viewHelpers()};
+ACT.savehelper=function(btn){guard(btn,async function(){
+  var body={name:val("f-name"),role:val("f-role"),instructions:val("f-ins"),model:val("f-model")};
+  if(!body.name){toast("Give the helper a name.");return}
+  if(!body.model){toast("Choose a model.");return}
+  if(S.edit.id)await api("PUT","/api/helpers/"+S.edit.id,body);
+  else{body.ws=S.ws;var r=await api("POST","/api/helpers",body);S.helper=r.helper.id;LS.set("sr:h:"+S.me.username+":"+S.ws,S.helper)}
+  S.edit=null;S.tpl=null;await reload();toast("Saved");
+})};
+ACT.plan=function(btn){guard(btn,async function(){
+  var goal=val("pl-goal");S.planGoal=goal;S.planModel=val("pl-model");
+  if(goal.length<8){toast("Describe the work in a sentence or two.");return}
+  var r=await api("POST","/api/plan",{wsId:S.ws,goal:goal,model:S.planModel});
+  S.plan=r.helpers;viewHelpers();
+})};
+ACT.addplan=function(btn){guard(btn,async function(){
+  var model=val("pl-new"),n=0;
+  var picks=$$(".pk:checked").map(function(c){return S.plan[+c.dataset.i]});
+  if(!picks.length){toast("Tick at least one helper.");return}
+  for(var i=0;i<picks.length;i++){await api("POST","/api/helpers",{ws:S.ws,name:picks[i].name,role:picks[i].role,instructions:picks[i].instructions,model:model});n++}
+  S.plan=null;await reload();toast(n+" helper"+(n>1?"s":"")+" added");
+})};
+ACT.savebrain=function(btn){guard(btn,async function(){
+  await api("PUT","/api/ws/"+S.ws,{brain:document.getElementById("brain").value});
+  await loadBoot();toast("Saved");
+})};
+ACT.savemodels=function(btn){guard(btn,async function(){
+  var body={};Object.keys(S.boot.providers).forEach(function(p){body[p]=document.getElementById("mods-"+p).value.split("\n").map(function(x){return x.trim()}).filter(Boolean)});
+  await api("PUT","/api/models",body);await loadBoot();viewAdmin();toast("Saved");
+})};
+ACT.addws=function(btn){guard(btn,async function(){
+  var n=val("wn-new");if(!n){toast("Name the team.");return}
+  await api("POST","/api/ws",{name:n});await reload();toast("Team added");
+})};
+ACT.adduser=function(btn){guard(btn,async function(){
+  var body={username:val("n-user"),password:val("n-pass"),role:val("n-role"),ws:$$(".n-ws:checked").map(function(c){return c.value})};
+  await api("POST","/api/users",body);await loadBoot();viewAdmin();toast("Added "+body.username.toLowerCase());
+})};
+ACT.copyinvite=function(){
+  var i=document.getElementById("invite");i.select();
+  (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(i.value):Promise.reject()).then(function(){toast("Link copied")},function(){toast("Press and hold the link to copy it.")});
+};
+function arm(key,rerender){
+  if(S.armed!==key){S.armed=key;setTimeout(function(){if(S.armed===key){S.armed=null;if(S.boot&&!(S.view==="board"&&S.relId))renderView();else if(S.boot&&S.relId)paintRelease()}},3500);rerender();return false}
+  S.armed=null;return true;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  var d=t.dataset;
+  if(t.id==="l-go"){doLogin(t);return}
+  if(d.act&&ACT[d.act]){ACT[d.act](t);return}
+  if(d.tab){S.view=d.tab;S.err="";if(d.tab!=="board")S.relId=null;renderView();window.scrollTo(0,0);return}
+  if(d.rel){S.relId=d.rel;S.armed=null;paintRelease();window.scrollTo(0,0);return}
+  if(d.stage){S.stage=d.stage;paintBoard();return}
+  if(d.copyitem){var rr=relOf(S.relId),it=rr&&(rr.items||[]).filter(function(x){return x.id===d.copyitem})[0];if(it)(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(it.text):Promise.reject()).then(function(){toast("Copied")},function(){toast("Press and hold the text to copy it.")});return}
+  if(d.helper){S.helper=d.helper;LS.set("sr:h:"+S.me.username+":"+S.ws,S.helper);S.err="";viewChat();return}
+  if(d.copy!==undefined){
+    var m=getChat(S.helper)[+d.copy];if(!m)return;
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(m.content):Promise.reject()).then(function(){toast("Copied")},function(){toast("Press and hold the text to copy it.")});
+    return;
+  }
+  if(d.edit){S.edit={id:d.edit};S.tpl=null;viewHelpers();var f=$("#hform");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(d.tpl!==undefined){var tp=TEMPLATES[+d.tpl];S.tpl={name:tp.name,role:tp.role,instructions:tp.instructions};if(!S.edit)S.edit={id:null};viewHelpers();var f2=$("#hform");if(f2)f2.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(d.del){
+    if(!arm(d.del,viewHelpers))return;
+    guard(t,async function(){await api("DELETE","/api/helpers/"+d.del);await reload();toast("Deleted")});return;
+  }
+  if(d.test){
+    var p=d.test,out=document.getElementById("tr-"+p);out.textContent="Testing…";out.className="note";
+    guard(t,async function(){
+      try{var r=await api("POST","/api/test",{model:p+":"+val("tm-"+p)});out.textContent="Working. The model answered: "+r.text;out.className="note good"}
+      catch(err){out.textContent=err.message;out.className="note bad"}
+    });return;
+  }
+  if(d.wsave){guard(t,async function(){await api("PUT","/api/ws/"+d.wsave,{name:val("wn-"+d.wsave)});await reload();S.view="admin";renderView();toast("Renamed")});return}
+  if(d.wdel){
+    if(!arm(d.wdel,viewAdmin))return;
+    guard(t,async function(){await api("DELETE","/api/ws/"+d.wdel);S.ws=null;await reload();S.view="admin";renderView();toast("Team deleted")});return;
+  }
+  if(d.usave){
+    var card=document.getElementById("u-"+d.usave);
+    guard(t,async function(){
+      var body={role:$(".u-role",card).value,ws:$$(".u-ws:checked",card).map(function(c){return c.value}),disabled:$(".u-off",card).checked};
+      var pw=$(".u-pw",card).value.trim();if(pw)body.password=pw;
+      await api("PUT","/api/users/"+d.usave,body);await loadBoot();viewAdmin();toast("Saved");
+    });return;
+  }
+  if(d.udel){
+    if(!arm("u:"+d.udel,viewAdmin))return;
+    guard(t,async function(){await api("DELETE","/api/users/"+d.udel);await loadBoot();viewAdmin();toast("Person removed")});return;
+  }
+});
+document.addEventListener("submit",function(e){
+  if(e.target.id==="composer"){e.preventDefault();var i=$("#inp"),v=i.value;if(!v.trim())return;i.value="";i.style.height="";sendMsg(v)}
+});
+document.addEventListener("input",function(e){
+  if(e.target.id==="inp"){e.target.style.height="auto";e.target.style.height=Math.min(150,e.target.scrollHeight)+"px"}
+});
+document.addEventListener("keydown",function(e){
+  if(e.target.id==="inp"&&e.key==="Enter"&&!e.shiftKey&&matchMedia("(pointer:fine)").matches){e.preventDefault();$("#composer").requestSubmit()}
+  if(e.target.id&&/^l-(user|pass|api)$/.test(e.target.id)&&e.key==="Enter"){var b=$("#l-go");if(b)doLogin(b)}
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="wsSel"){S.ws=e.target.value;LS.set("sr:ws:"+S.me.username,S.ws);S.helper=null;S.edit=null;S.plan=null;S.err="";S.relId=null;S.rel=[];S.cplan=null;S.report="";S.stage="All";fixHelper();renderView()}
+});
+
+/* ---------- install icon + manifest ---------- */
+function setupInstall(){
+  try{
+    var c=document.createElement("canvas");c.width=c.height=180;var x=c.getContext("2d");
+    x.fillStyle="#0E8A76";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.font="bold 110px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("S",90,98);
+    var url=c.toDataURL("image/png");$("#touch").href=url;
+    var base=location.href.split("#")[0].split("?")[0];
+    var man={name:"SSS Studio",short_name:"SSS Studio",start_url:base,scope:base.replace(/[^/]*$/,""),display:"standalone",background_color:"#F5F7FA",theme_color:"#0E8A76",icons:[{src:url,sizes:"180x180",type:"image/png"}]};
+    var l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/json"}));document.head.appendChild(l);
+  }catch(e){}
+}
+
+/* ---------- start ---------- */
+(async function start(){
+  setupInstall();
+  var q=new URLSearchParams(location.search),relay=q.get("relay");
+  if(relay){LS.set("sr:api",cleanApi(relay));try{history.replaceState(null,"",location.pathname)}catch(e){}}
+  S.api=LS.get("sr:api")||"";S.token=LS.get("sr:token")||"";
+  if(S.api&&S.token){
+    try{await loadBoot();render();return}catch(e){S.token="";LS.del("sr:token");renderLogin(e.message);return}
+  }
+  renderLogin();
+})();
+})();
+</script>
+</body>
+</html>
